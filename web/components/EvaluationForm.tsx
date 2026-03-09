@@ -209,7 +209,16 @@ export function EvaluationForm() {
         <p className="text-sm text-slate-700">{workflowMessage}</p>
         <p className="text-sm text-slate-700">
           Signed by <strong>{studentSignature.trim()}</strong> on{" "}
-          {new Date(acknowledgedAt).toLocaleString()}.
+          {new Date(acknowledgedAt).toLocaleString("en-US", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+          })}
+          .
         </p>
         {studentComments.trim() ? (
           <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
@@ -253,82 +262,82 @@ export function EvaluationForm() {
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-slate-900">Program Information and Demographics</h2>
         <div className="grid gap-4 md:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm text-slate-800">
-          Course Number
-          <select
-            {...register("courseNumber")}
-            className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
-          >
-            {COURSE_OPTIONS.map((course) => (
-              <option key={course} value={course}>
-                {course}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-800">
+            Course Number
+            <select
+              {...register("courseNumber")}
+              className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
+            >
+              {COURSE_OPTIONS.map((course) => (
+                <option key={course} value={course}>
+                  {course}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm text-slate-800">
-          Date of Evaluation
-          <input
-            type="date"
-            {...register("dateOfEvaluation")}
-            min={minEvaluationDate}
-            className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
-          />
-          {errors.dateOfEvaluation ? (
-            <span className="text-sm text-red-700">{errors.dateOfEvaluation.message}</span>
-          ) : null}
-        </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-800">
+            Date of Evaluation
+            <input
+              type="date"
+              {...register("dateOfEvaluation")}
+              min={minEvaluationDate}
+              className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
+            />
+            {errors.dateOfEvaluation ? (
+              <span className="text-sm text-red-700">{errors.dateOfEvaluation.message}</span>
+            ) : null}
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm text-slate-800">
-          Milestone
-          <select
-            {...register("milestone")}
-            className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
-          >
-            {MILESTONE_OPTIONS.map((milestone) => (
-              <option key={milestone} value={milestone}>
-                {milestone}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-800">
+            Milestone
+            <select
+              {...register("milestone")}
+              className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
+            >
+              {MILESTONE_OPTIONS.map((milestone) => (
+                <option key={milestone} value={milestone}>
+                  {milestone}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm text-slate-800">
-          Student Email
-          <input
-            type="email"
-            {...register("studentEmail")}
-            className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
-          />
-          {errors.studentEmail ? (
-            <span className="text-sm text-red-700">{errors.studentEmail.message}</span>
-          ) : null}
-        </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-800">
+            Student Email
+            <input
+              type="email"
+              {...register("studentEmail")}
+              className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
+            />
+            {errors.studentEmail ? (
+              <span className="text-sm text-red-700">{errors.studentEmail.message}</span>
+            ) : null}
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm text-slate-800">
-          Student Last Name
-          <input
-            type="text"
-            {...register("studentLastName")}
-            className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
-          />
-          {errors.studentLastName ? (
-            <span className="text-sm text-red-700">{errors.studentLastName.message}</span>
-          ) : null}
-        </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-800">
+            Student Last Name
+            <input
+              type="text"
+              {...register("studentLastName")}
+              className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
+            />
+            {errors.studentLastName ? (
+              <span className="text-sm text-red-700">{errors.studentLastName.message}</span>
+            ) : null}
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm text-slate-800">
-          Student First Name
-          <input
-            type="text"
-            {...register("studentFirstName")}
-            className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
-          />
-          {errors.studentFirstName ? (
-            <span className="text-sm text-red-700">{errors.studentFirstName.message}</span>
-          ) : null}
-        </label>
+          <label className="flex flex-col gap-1 text-sm text-slate-800">
+            Student First Name
+            <input
+              type="text"
+              {...register("studentFirstName")}
+              className="rounded-md border border-slate-300 p-2 outline-none ring-sky-500 focus:ring-2"
+            />
+            {errors.studentFirstName ? (
+              <span className="text-sm text-red-700">{errors.studentFirstName.message}</span>
+            ) : null}
+          </label>
         </div>
       </section>
 
