@@ -1,53 +1,25 @@
 import type { Metadata } from "next";
-import { AcknowledgmentForm } from "@/components/AcknowledgmentForm";
-import { ReadOnlyEvaluation } from "@/components/ReadOnlyEvaluation";
-import { verifyEvaluationToken } from "@/lib/jwt";
+import { Header } from "@/components/Header";
 
 export const metadata: Metadata = {
-  title: "Acknowledge Evaluation",
+  title: "Same Device Workflow",
   robots: {
     index: false,
     follow: false,
   },
 };
 
-type AcknowledgePageProps = {
-  searchParams: Promise<{ token?: string }>;
-};
-
-export default async function AcknowledgePage({
-  searchParams,
-}: AcknowledgePageProps) {
-  const { token } = await searchParams;
-  const safeToken = token?.trim();
-
-  if (!safeToken) {
-    return (
-      <main className="mx-auto max-w-3xl p-6">
-        <p className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
-          Link expired or invalid.
-        </p>
-      </main>
-    );
-  }
-
-  let evaluation;
-  try {
-    evaluation = verifyEvaluationToken(safeToken);
-  } catch {
-    return (
-      <main className="mx-auto max-w-3xl p-6">
-        <p className="rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
-          Link expired or invalid.
-        </p>
-      </main>
-    );
-  }
-
+export default function AcknowledgePage() {
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
-      <ReadOnlyEvaluation evaluation={evaluation} />
-      <AcknowledgmentForm originalToken={safeToken} />
+    <main className="mx-auto max-w-4xl p-6">
+      <Header subtitle="This deployment uses the same-device handoff workflow with local PDF generation." />
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">No Token Link Required</h2>
+        <p className="mt-2 text-sm text-slate-700">
+          Student acknowledgment now happens directly on the main evaluation screen
+          after the instructor clicks <strong>Pass to Student for Review</strong>.
+        </p>
+      </section>
     </main>
   );
 }

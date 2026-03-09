@@ -1,72 +1,35 @@
 import { expect, test } from "@playwright/test";
-import jwt from "jsonwebtoken";
 
-test("instructor and student flow triggers acknowledge API", async ({ page }) => {
-  const evaluationPayload = {
-    courseNumber: "#245001 (Gerke)",
-    dateOfEvaluation: "2026-03-08",
-    milestone: "Milestone #1",
-    studentLastName: "Doe",
-    studentFirstName: "Jane",
-    studentEmail: "jane@example.com",
-    metrics: {
-      integrity: 4,
-      compassion: 4,
-      accountability: 4,
-      respect: 4,
-      empathy: 4,
-      selfMotivation: 4,
-      appearancePersonalHygiene: 4,
-      selfConfidence: 4,
-    },
-    facultyComments: "Great progress",
-  };
-
-  const token = jwt.sign({ evaluation: evaluationPayload }, "playwright-secret", {
-    expiresIn: "7d",
-  });
-
-  await page.route("**/api/evaluate", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        message: "Evaluation submitted. Student acknowledgement email sent.",
-        acknowledgeUrl: `http://127.0.0.1:3000/acknowledge?token=${token}`,
-      }),
-    });
-  });
-
-  let acknowledgePosted = false;
-  await page.route("**/api/acknowledge", async (route) => {
-    const body = route.request().postDataJSON() as { studentSignature?: string };
-    acknowledgePosted = body.studentSignature === "Jane Doe";
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        message: "Acknowledgment recorded and PDF emailed to instructor.",
-      }),
-    });
-  });
+test("same-device handoff generates local PDF", async ({ page }) => {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  const todayIso = local.toISOString().slice(0, 10);
 
   await page.goto("/");
-  await page.fill('input[type="date"]', "2026-03-08");
+  await page.fill('input[type="date"]', todayIso);
   await page.fill('input[type="email"]', "jane@example.com");
   await page.fill('input[name="studentLastName"]', "Doe");
   await page.fill('input[name="studentFirstName"]', "Jane");
   await page.fill("textarea", "Great progress");
-  await page.click('button[type="submit"]');
+  const ratingInputs = page.locator('input[type="radio"][value="4"]');
+  const ratingCount = await ratingInputs.count();
+  for (let index = 0; index < ratingCount; index += 1) {
+    await ratingInputs.nth(index).click();
+  }
+  await page.getByRole("button", { name: /pass to student for review/i }).click();
 
-  await expect(page.getByText(/student acknowledgement email sent/i)).toBeVisible();
-
-  await page.goto(`/acknowledge?token=${token}`);
+  await expect(page.getByText(/device handoff mode is active/i)).toBeVisible();
   await expect(page.getByText("Student Acknowledgment")).toBeVisible();
+
   await page.getByLabel("Student signature").fill("Jane Doe");
-  await page.getByRole("button", { name: /i acknowledge/i }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: /i acknowledge & download pdf/i })
+    .click();
+  const download = await downloadPromise;
 
   await expect(
-    page.getByText(/Acknowledgment recorded and PDF emailed to instructor/i),
+    page.getByText(/acknowledgment complete\. pdf generated for local save\/print/i),
   ).toBeVisible();
-  expect(acknowledgePosted).toBe(true);
+  expect(download.suggestedFilename()).toContain("_Affective_Evaluation.pdf");
 });

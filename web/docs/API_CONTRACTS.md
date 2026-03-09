@@ -1,81 +1,20 @@
 # API Contracts
 
-## `POST /api/evaluate`
+This project now uses a zero-cost client-side architecture.
 
-Validates an instructor evaluation, signs JWT payload, and emails student link.
+## Current Contract Status
 
-### Request
+- No application API endpoints are required for the main evaluation workflow.
+- Form validation, student acknowledgment state, and PDF generation all run in the browser.
+- Generated PDF output is downloaded directly to the user's device.
 
-```json
-{
-  "courseNumber": "#245001 (Gerke)",
-  "dateOfEvaluation": "2026-03-08",
-  "milestone": "Milestone #1",
-  "studentLastName": "Doe",
-  "studentFirstName": "Jane",
-  "studentEmail": "jane@example.com",
-  "metrics": {
-    "integrity": 4,
-    "compassion": 5,
-    "accountability": 4,
-    "respect": 5,
-    "empathy": 4,
-    "selfMotivation": 4,
-    "appearancePersonalHygiene": 5,
-    "selfConfidence": 4
-  },
-  "facultyComments": "Strong communication with patients."
-}
-```
+## Data Shapes (Client-Side)
 
-### Success Response
+The app continues to use the same strongly typed payload model from `lib/evaluation-schema.ts`:
 
-```json
-{
-  "message": "Evaluation submitted. Student acknowledgement email sent.",
-  "acknowledgeUrl": "https://app.example.com/acknowledge?token=..."
-}
-```
+- `EvaluationData` for instructor inputs
+- `studentSignature: string`
+- `studentComments?: string`
+- `timestamp: string` (ISO)
 
-### Error Response
-
-```json
-{
-  "message": "Invalid payload.",
-  "details": {
-    "studentEmail": [
-      "A valid student email is required."
-    ]
-  }
-}
-```
-
-## `POST /api/acknowledge`
-
-Verifies signed token, adds student signature metadata, generates PDF, and emails instructor.
-
-### Request
-
-```json
-{
-  "originalToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "studentSignature": "Jane Doe",
-  "timestamp": "2026-03-08T19:00:00.000Z"
-}
-```
-
-### Success Response
-
-```json
-{
-  "message": "Acknowledgment recorded and PDF emailed to instructor."
-}
-```
-
-### Error Response
-
-```json
-{
-  "message": "Link expired or invalid."
-}
-```
+These values are assembled in the browser when creating the local PDF.

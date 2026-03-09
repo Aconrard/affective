@@ -2,25 +2,24 @@
 
 ## Goal
 
-Provide a stateless workflow for instructor-led affective domain evaluations, student acknowledgment, and final instructor delivery.
+Provide a zero-cost, same-device workflow for instructor-led affective domain evaluations and student acknowledgment with client-side PDF generation.
 
-## Stateless Workflow
+## Client-Side Workflow
 
 1. Instructor submits an evaluation from the main form.
-2. `POST /api/evaluate` validates input and signs the payload as a JWT with a 7-day expiration.
-3. API sends the student an email containing `/acknowledge?token=...`.
-4. Student opens link, token is verified server-side, and a read-only view is rendered.
-5. Student adds digital signature and submits `POST /api/acknowledge`.
-6. API verifies token, combines signature metadata, generates PDF, and emails instructor.
+2. App switches into handoff mode and locks the submitted data in a read-only summary.
+3. Student reviews data on the same device and types their digital signature.
+4. Browser generates a PDF locally and triggers native file download.
+5. Instructor saves the file to local or organization-managed storage.
 
 ## Data Model
 
 - Canonical schema is defined in `lib/evaluation-schema.ts`.
-- JWT payload includes full `EvaluationData`.
-- No database writes are performed; payload integrity is guaranteed by JWT signature + expiry.
+- Session state is held in the browser for the current workflow.
+- No email delivery, server persistence, or database writes are used.
 
 ## Security Notes
 
-- Signed token expires after 7 days.
-- All server routes validate incoming JSON via Zod.
-- `/acknowledge` route is marked `noindex` to prevent search indexing of tokenized URLs.
+- No external transmission is required for normal operation.
+- Generated PDFs are handled locally by the user's browser/device.
+- `/acknowledge` remains marked `noindex` to avoid indexing of legacy paths.

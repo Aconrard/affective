@@ -12,7 +12,7 @@ type ReadOnlyEvaluationProps = {
 export function ReadOnlyEvaluation({ evaluation }: ReadOnlyEvaluationProps) {
   return (
     <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-slate-900">Affective Domain Evaluation</h1>
+      <h2 className="text-2xl font-bold text-slate-900">Affective Domain Evaluation</h2>
       <p className="text-sm text-slate-700">
         Ratings of 1-3 indicate areas needing improvement.
       </p>
@@ -58,7 +58,7 @@ export function ReadOnlyEvaluation({ evaluation }: ReadOnlyEvaluationProps) {
       </div>
 
       <div>
-        <h2 className="font-semibold text-slate-900">Faculty Comments</h2>
+        <h3 className="font-semibold text-slate-900">Faculty Comments</h3>
         <p className="text-sm text-slate-700">{evaluation.facultyComments}</p>
       </div>
     </section>

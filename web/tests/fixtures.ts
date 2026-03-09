@@ -1,8 +1,9 @@
 import type { EvaluationData } from "@/lib/evaluation-schema";
+import { getLocalIsoDate } from "@/lib/date-utils";
 
 export const validEvaluation: EvaluationData = {
   courseNumber: "#245001 (Gerke)",
-  dateOfEvaluation: "2026-03-08",
+  dateOfEvaluation: getLocalIsoDate(),
   milestone: "Milestone #1",
   studentLastName: "Doe",
   studentFirstName: "Jane",
